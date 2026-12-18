@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEXTILE PRO | Costing Calculator</title>
+
+<style>
+:root {
+  --primary: #2563eb;
+  --secondary: #64748b;
+  --success: #059669;
+  --danger: #dc2626;
+  --bg: #f1f5f9;
+  --card-bg: #ffffff;
+}
+
+body {
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg);
+  color: #1e293b;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  max-width: 500px;
+  width: 100%;
+}
+
+.header {
+  text-align: center;
+  padding: 20px 0;
+  color: var(--primary);
+}
+
+.header h1 { margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 1px; }
+
+.card {
+  background: var(--card-bg);
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.input-group {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.input-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary);
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+  background: white;
+  font-family: inherit;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.yarn-block {
+  background: #f8fafc;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  position: relative;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-add {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-delete {
+  background: #fee2e2;
+  color: var(--danger);
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  float: right;
+}
+
+.btn-calc {
+  width: 100%;
+  padding: 16px;
+  background: var(--success);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 10px 15px -3px rgba(5, 150, 105, 0.3);
+}
+
+.result-card {
+  background: #064e3b;
+  color: #ecfdf5;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.result-row.total {
+  border: none;
+  font-size: 24px;
+  color: #34d399;
+  font-weight: 800;
+  margin-top: 10px;
+}
+
+.weight-badge {
+  background: #0ea5e9;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.credit {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--secondary);
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+
+.save-indicator {
+  text-align: center;
+  font-size: 11px;
+  color: var(--success);
+  height: 16px;
+  margin-bottom: 4px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.save-indicator.show { opacity: 1; }
+
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.btn-row button {
+  flex: 1;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-save-quality { background: var(--primary); color: white; }
+.btn-delete-quality { background: #fee2e2; color: var(--danger); }
+
+#splash {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(160deg, #2563eb, #064e3b);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.6s ease;
+}
+
+#splash h1 {
+  font-size: 26px;
+  letter-spacing: 1px;
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+}
+
+#splash p {
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.85;
+  margin: 0;
+}
+
+#splash.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <h1>Textile Costing Pro</h1>
+  <p>Costing By AI LM</p>
+</div>
+
+<div class="container">
+  <div class="header">
+    <h1>Textile Costing Pro</h1>
+    <div class="credit">Costing By AI LM</div>
+  </div>
+  <div class="save-indicator" id="saveIndicator">✓ Saved</div>
+
+  <div class="card">
+    <div class="section-title">Save / Load Quality</div>
+    <div class="input-group"><label>Quality Name</label><input type="text" id="qualityName" placeholder="e.g. 60x60 Poplin"></div>
+    <div class="btn-row">
+      <button class="btn-save-quality" onclick="saveQuality()">💾 Save Quality</button>
+      <button class="btn-delete-quality" onclick="deleteQuality()">🗑 Delete</button>
+    </div>
+    <div class="input-group"><label>Load Saved</label>
+      <select id="qualitySelect" onchange="loadQuality()">
+        <option value="">-- Select Quality --</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      Warp Settings
+      <button class="btn-add" onclick="addRow('warp-container')">+ Add Yarn</button>
+    </div>
+    <div class="input-group"><label>Reed</label><input type="number" id="gReed" placeholder="e.g. 60"></div>
+    <div class="input-group"><label>Warp R.S.</label><input type="number" id="gWarpRS" placeholder="Inches"></div>
+    <div id="warp-container">
+      <div class="yarn-block">
+        <div class="input-group"><label>Composition %</label><input type="number" class="w-perc" value="100"></div>
+        <div class="input-group"><label>Yarn Count</label><input type="number" class="w-count" placeholder="Ne"></div>
+        <div class="input-group"><label>Price / kg</label><input type="number" class="w-price" placeholder="₹"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      Weft Settings
+      <button class="btn-add" onclick="addRow('weft-container')">+ Add Yarn</button>
+    </div>
+    <div class="input-group"><label>Total Picks</label><input type="number" id="gPick" placeholder="Picks/inch"></div>
+    <div class="input-group"><label>Weft R.S.</label><input type="number" id="gWeftRS" placeholder="Inches"></div>
+    <div id="weft-container">
+      <div class="yarn-block">
+        <div class="input-group"><label>Composition %</label><input type="number" class="f-perc" value="100"></div>
+        <div class="input-group"><label>Yarn Count</label><input type="number" class="f-count" placeholder="Ne"></div>
+        <div class="input-group"><label>Price / kg</label><input type="number" class="f-price" placeholder="₹"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Production & Fees</div>
+    <div class="input-group"><label>Sizing / kg</label><input type="number" id="sizing" placeholder="₹"></div>
+    <div class="input-group"><label>Sizing Wt. Add %</label><input type="number" id="sizingWeightPerc" value="10"></div>
+    <div class="input-group"><label>Majuri / Pick</label><input type="number" id="majuri" placeholder="Paise"></div>
+    <div class="input-group"><label>Lasa (L2L)</label><input type="number" id="lasa" value="110"></div>
+    <div class="input-group"><label>Receive (L2L)</label><input type="number" id="receive" value="100"></div>
+    <div class="input-group"><label>CD %</label><input type="number" id="cdPerc" value="0"></div>
+    <div class="input-group"><label>Brokerage %</label><input type="number" id="brokeragePerc" value="0"></div>
+  </div>
+
+  <button class="btn-calc" onclick="calculate()">Calculate Costing</button>
+
+  <div class="card result-card">
+    <div class="section-title" style="color: white; border-color: rgba(255,255,255,0.2)">
+      Analysis 
+      <span class="weight-badge" id="weightResult">0.000 kg/m</span>
+    </div>
+    <div class="result-row"><span>Warp Cost</span><span id="warpResult">₹0.00</span></div>
+    <div class="result-row"><span>Weft Cost</span><span id="weftResult">₹0.00</span></div>
+    <div class="result-row"><span>Sizing Wt. Added</span><span id="sizingWeightResult">0.000 kg/m</span></div>
+    <div class="result-row"><span>Sizing Cost</span><span id="sizingResult">₹0.00</span></div>
+    <div class="result-row"><span>Job Work</span><span id="jobResult">₹0.00</span></div>
+    <div class="result-row"><span>Commis. (CD/Brk)</span><span id="commResult">₹0.00</span></div>
+    <div class="result-row total"><span>Final Rate</span><span id="finalResult">₹0.00</span></div>
+  </div>
+
+  <button class="btn-calc" id="shareBtn" style="background:#25D366; box-shadow:0 10px 15px -3px rgba(37,211,102,0.35); margin-top:-8px;" onclick="shareToWhatsApp()">📲 Share to WhatsApp</button>
+</div>
+
+<script>
+function addRow(containerId) {
+  const container = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.className = 'yarn-block';
+  const type = containerId === 'warp-container' ? 'w' : 'f';
+  div.innerHTML = `
+    <button class="btn-delete" onclick="this.parentElement.remove()">Remove</button>
+    <div class="input-group"><label>Composition %</label><input type="number" class="${type}-perc" placeholder="%"></div>
+    <div class="input-group"><label>Yarn Count</label><input type="number" class="${type}-count" placeholder="Ne"></div>
+    <div class="input-group"><label>Price / kg</label><input type="number" class="${type}-price" placeholder="₹"></div>
+  `;
+  container.appendChild(div);
+}
+
+const QUALITY_STORAGE_KEY = 'textileCostingQualities_v1';
+
+function getAllQualities() {
+  try {
+    const raw = localStorage.getItem(QUALITY_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function setAllQualities(obj) {
+  try {
+    localStorage.setItem(QUALITY_STORAGE_KEY, JSON.stringify(obj));
+  } catch (e) {
+    console.error('Could not save quality data', e);
+  }
+}
+
+function collectRows(containerId, percCls, countCls, priceCls) {
+  const rows = [];
+  document.querySelectorAll('#' + containerId + ' .yarn-block').forEach(row => {
+    rows.push({
+      perc: row.querySelector('.' + percCls).value,
+      count: row.querySelector('.' + countCls).value,
+      price: row.querySelector('.' + priceCls).value
+    });
+  });
+  return rows;
+}
+
+function collectFormData() {
+  return {
+    gReed: document.getElementById('gReed').value,
+    gWarpRS: document.getElementById('gWarpRS').value,
+    gPick: document.getElementById('gPick').value,
+    gWeftRS: document.getElementById('gWeftRS').value,
+    sizing: document.getElementById('sizing').value,
+    sizingWeightPerc: document.getElementById('sizingWeightPerc').value,
+    majuri: document.getElementById('majuri').value,
+    lasa: document.getElementById('lasa').value,
+    receive: document.getElementById('receive').value,
+    cdPerc: document.getElementById('cdPerc').value,
+    brokeragePerc: document.getElementById('brokeragePerc').value,
+    warpRows: collectRows('warp-container', 'w-perc', 'w-count', 'w-price'),
+    weftRows: collectRows('weft-container', 'f-perc', 'f-count', 'f-price')
+  };
+}
+
+function setVal(id, val) {
+  document.getElementById(id).value = (val !== undefined && val !== null) ? val : '';
+}
+
+function applyFormData(data) {
+  setVal('gReed', data.gReed);
+  setVal('gWarpRS', data.gWarpRS);
+  setVal('gPick', data.gPick);
+  setVal('gWeftRS', data.gWeftRS);
+  setVal('sizing', data.sizing);
+  setVal('sizingWeightPerc', data.sizingWeightPerc !== undefined ? data.sizingWeightPerc : 10);
+  setVal('majuri', data.majuri);
+  setVal('lasa', data.lasa);
+  setVal('receive', data.receive);
+  setVal('cdPerc', data.cdPerc);
+  setVal('brokeragePerc', data.brokeragePerc);
+  fillRows('warp-container', data.warpRows, 'w');
+  fillRows('weft-container', data.weftRows, 'f');
+}
+
+function fillRows(containerId, rows, type) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  if (!rows || !rows.length) {
+    addRow(containerId);
+    return;
+  }
+  rows.forEach((r) => {
+    addRow(containerId);
+    const block = container.lastElementChild;
+    block.querySelector('.' + type + '-perc').value = r.perc || '';
+    block.querySelector('.' + type + '-count').value = r.count || '';
+    block.querySelector('.' + type + '-price').value = r.price || '';
+  });
+}
+
+function saveQuality() {
+  const nameInput = document.getElementById('qualityName');
+  const name = nameInput.value.trim();
+  if (!name) {
+    alert('Please enter a quality name first (e.g. "60x60 Poplin").');
+    return;
+  }
+  const all = getAllQualities();
+  all[name] = collectFormData();
+  setAllQualities(all);
+  refreshQualityList(name);
+  flashSaved('Saved "' + name + '"');
+}
+
+function deleteQuality() {
+  const select = document.getElementById('qualitySelect');
+  const name = select.value;
+  if (!name) {
+    alert('Select a saved quality from the list to delete.');
+    return;
+  }
+  if (!confirm('Delete saved quality "' + name + '"? This cannot be undone.')) return;
+  const all = getAllQualities();
+  delete all[name];
+  setAllQualities(all);
+  refreshQualityList();
+  document.getElementById('qualityName').value = '';
+  flashSaved('Deleted "' + name + '"');
+}
+
+function loadQuality() {
+  const select = document.getElementById('qualitySelect');
+  const name = select.value;
+  if (!name) return;
+  const all = getAllQualities();
+  const data = all[name];
+  if (!data) return;
+  applyFormData(data);
+  document.getElementById('qualityName').value = name;
+  calculate();
+  flashSaved('Loaded "' + name + '"');
+}
+
+function refreshQualityList(selectName) {
+  const all = getAllQualities();
+  const select = document.getElementById('qualitySelect');
+  select.innerHTML = '<option value="">-- Select Quality --</option>';
+  Object.keys(all).sort().forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    select.appendChild(opt);
+  });
+  if (selectName) select.value = selectName;
+}
+
+function flashSaved(message) {
+  const el = document.getElementById('saveIndicator');
+  if (!el) return;
+  el.textContent = '✓ ' + message;
+  el.classList.add('show');
+  clearTimeout(flashSaved._t);
+  flashSaved._t = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+window.addEventListener('load', function() {
+  refreshQualityList();
+  const splash = document.getElementById('splash');
+  setTimeout(() => {
+    if (splash) splash.classList.add('hide');
+  }, 1100);
+});
+
+function calculate() {
+  const CONSTANT = 1693.33;
+  
+  // Warp Calculation
+  let reed = parseFloat(document.getElementById('gReed').value) || 0;
+  let warpRS = parseFloat(document.getElementById('gWarpRS').value) || 0;
+  let totalEnds = reed * warpRS;
+  let totalWarpCost = 0, totalWarpWeight = 0;
+
+  document.querySelectorAll('#warp-container .yarn-block').forEach(row => {
+    let p = parseFloat(row.querySelector('.w-perc').value) || 0;
+    let c = parseFloat(row.querySelector('.w-count').value) || 1;
+    let pr = parseFloat(row.querySelector('.w-price').value) || 0;
+    let w = (totalEnds * (p/100)) / CONSTANT / c;
+    totalWarpWeight += w;
+    totalWarpCost += w * pr;
+  });
+
+  // Apply L2L to Warp
+  let lasa = parseFloat(document.getElementById('lasa').value) || 0;
+  let rec = parseFloat(document.getElementById('receive').value) || 0;
+  if(lasa > 0 && rec > 0) totalWarpCost = totalWarpCost * (lasa / rec);
+
+  // Weft Calculation
+  let picks = parseFloat(document.getElementById('gPick').value) || 0;
+  let weftRS = parseFloat(document.getElementById('gWeftRS').value) || 0;
+  let totalWeftCost = 0, totalWeftWeight = 0;
+
+  document.querySelectorAll('#weft-container .yarn-block').forEach(row => {
+    let p = parseFloat(row.querySelector('.f-perc').value) || 0;
+    let c = parseFloat(row.querySelector('.f-count').value) || 1;
+    let pr = parseFloat(row.querySelector('.f-price').value) || 0;
+    let w = ((picks * (p/100)) * weftRS) / CONSTANT / c * 1.05; // 5% weft waste
+    totalWeftWeight += w;
+    totalWeftCost += w * pr;
+  });
+
+  // Production Fees
+  let sizing = totalWarpWeight * (parseFloat(document.getElementById('sizing').value) || 0);
+  let job = (picks * (parseFloat(document.getElementById('majuri').value) || 0)) / 100;
+
+  // Sizing Weight Add-on (gramage only — does NOT affect any cost figure below)
+  let sizingWeightPerc = parseFloat(document.getElementById('sizingWeightPerc').value);
+  if (isNaN(sizingWeightPerc)) sizingWeightPerc = 10; // default 10%
+  let sizingWeightAdd = totalWarpWeight * (sizingWeightPerc / 100);
+  let totalGramage = totalWarpWeight + totalWeftWeight + sizingWeightAdd;
+
+  // Subtotal (Base Cost) — uses unsized totalWarpWeight, unaffected by sizing weight add-on
+  let subtotal = totalWarpCost + totalWeftCost + sizing + job;
+  
+  // CD and Brokerage Logic
+  let cdPerc = parseFloat(document.getElementById('cdPerc').value) || 0;
+  let brkPerc = parseFloat(document.getElementById('brokeragePerc').value) || 0;
+  let commissionTotal = subtotal * ((cdPerc + brkPerc) / 100);
+
+  // Update UI
+  document.getElementById('warpResult').innerText = "₹" + totalWarpCost.toFixed(2);
+  document.getElementById('weftResult').innerText = "₹" + totalWeftCost.toFixed(2);
+  document.getElementById('sizingWeightResult').innerText = sizingWeightAdd.toFixed(3) + " kg/m";
+  document.getElementById('sizingResult').innerText = "₹" + sizing.toFixed(2);
+  document.getElementById('jobResult').innerText = "₹" + job.toFixed(2);
+  document.getElementById('commResult').innerText = "₹" + commissionTotal.toFixed(2);
+  document.getElementById('weightResult').innerText = totalGramage.toFixed(3) + " kg/m";
+  document.getElementById('finalResult').innerText = "₹" + (subtotal + commissionTotal).toFixed(2);
+}
+
+function shareToWhatsApp() {
+  // Always recalculate first so the shared numbers reflect whatever is
+  // currently in the form, even if the user forgot to tap Calculate.
+  calculate();
+
+  const quality = (document.getElementById('qualityName').value || '').trim() || 'Fabric Quality';
+  const reed = document.getElementById('gReed').value || '-';
+  const warpRS = document.getElementById('gWarpRS').value || '-';
+  const picks = document.getElementById('gPick').value || '-';
+  const weftRS = document.getElementById('gWeftRS').value || '-';
+  const gramage = document.getElementById('weightResult').innerText;
+  const warpCost = document.getElementById('warpResult').innerText;
+  const weftCost = document.getElementById('weftResult').innerText;
+  const sizingCost = document.getElementById('sizingResult').innerText;
+  const jobCost = document.getElementById('jobResult').innerText;
+  const finalRate = document.getElementById('finalResult').innerText;
+
+  const message =
+"*" + quality + "*\n" +
+"Reed x R.S.: " + reed + " x " + warpRS + "\n" +
+"Picks x R.S.: " + picks + " x " + weftRS + "\n" +
+"Gramage: " + gramage + "\n" +
+"-----------------\n" +
+"Warp Cost: " + warpCost + "\n" +
+"Weft Cost: " + weftCost + "\n" +
+"Sizing Cost: " + sizingCost + "\n" +
+"Job Work: " + jobCost + "\n" +
+"-----------------\n" +
+"*Final Rate: " + finalRate + "*\n\n" +
+"_Costing By AI LM_";
+
+  if (window.Android && typeof window.Android.shareToWhatsApp === 'function') {
+    // Running inside the Android app — use the native share bridge
+    window.Android.shareToWhatsApp(message);
+  } else {
+    // Running in a regular browser (e.g. while testing) — open wa.me instead
+    const url = 'https://wa.me/?text=' + encodeURIComponent(message);
+    window.open(url, '_blank');
+  }
+}
+</script>
+
+</body>
+</html>
